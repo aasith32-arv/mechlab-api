@@ -1,1 +1,1 @@
-# machlab-api
+# mechlab-api
