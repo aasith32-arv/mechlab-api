@@ -232,3 +232,21 @@ def export_experiment_pdf(experiment_id):
         equip_lines.append(f"{link.step_order}. {name} ({link.role}): {link.instructions or ''}")
     sections.append({"heading": "Equipment", "lines": equip_lines or ["None linked."]})
 
+    return document_pdf_response(f"experiment_{experiment_id}.pdf", experiment.title, sections)
+
+
+def export_experiments_csv():
+    headers = ["module", "title", "simulation_type", "duration_mins", "max_score", "equipment_count", "is_published", "created_at"]
+    rows = []
+    for exp in Experiment.query.order_by(Experiment.id).all():
+        module_name = exp.lab_module.name if exp.lab_module else ""
+        rows.append([
+            module_name,
+            exp.title,
+            exp.simulation_type,
+            exp.duration_mins,
+            exp.max_score,
+            exp.equipment_links.count(),
+            exp.is_published,
+            exp.created_at.isoformat() if exp.created_at else "",
+        ])
