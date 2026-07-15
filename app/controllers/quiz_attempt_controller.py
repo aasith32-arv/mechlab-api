@@ -70,3 +70,21 @@ def submit_quiz_attempt(attempt_id):
         return jsonify({"error": "Forbidden."}), 403
     if attempt.status != "in_progress":
         return jsonify({"error": "Attempt already submitted."}), 400
+
+    quiz = attempt.quiz
+    answers = json.loads(attempt.answers or "{}")
+    total_points = 0
+    earned = 0
+    for question in quiz.questions:
+        total_points += question.points
+        student_answer = answers.get(str(question.id), answers.get(question.id))
+        if student_answer and str(student_answer).strip().lower() == str(question.correct_answer).strip().lower():
+            earned += question.points
+
+    percentage = (earned / total_points * 100) if total_points else 0
+    passed = percentage >= quiz.pass_score
+
+    try:
+        attempt.score = earned
+        attempt.percentage = round(percentage, 2)
+        attempt.passed = passed
