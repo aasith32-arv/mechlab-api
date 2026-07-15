@@ -16,3 +16,21 @@ class SessionStep(db.Model):
     ai_feedback = db.Column(db.Text, nullable=True)
     is_correct = db.Column(db.Boolean, nullable=True)
     score_awarded = db.Column(db.Integer, nullable=True)
+    completed_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
+
+    equipment_link = db.relationship("ExperimentEquipment", backref="session_steps")
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "experiment_session_id": self.experiment_session_id,
+            "experiment_equipment_id": self.experiment_equipment_id,
+            "step_number": self.step_number,
+            "action_description": self.action_description,
+            "student_input": self.student_input,
+            "expected_outcome": self.expected_outcome,
+            "ai_feedback": self.ai_feedback,
+            "is_correct": self.is_correct,
+            "score_awarded": self.score_awarded,
+            "completed_at": self.completed_at.isoformat() if self.completed_at else None,
