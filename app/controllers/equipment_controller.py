@@ -34,3 +34,21 @@ def create_equipment():
     data = request.get_json(silent=True) or {}
     errors = _validate_equipment_payload(data)
     if errors:
+        return jsonify({"errors": errors}), 400
+
+    try:
+        item = Equipment(
+            name=data["name"].strip(),
+            slug=data["slug"].strip(),
+            category=data["category"],
+            description=data.get("description"),
+            model_3d_url=data.get("model_3d_url"),
+            operation_steps=data.get("operation_steps"),
+            safety_notes=data.get("safety_notes"),
+            is_active=bool(data.get("is_active", True)),
+        )
+        db.session.add(item)
+        db.session.commit()
+        return jsonify({"message": "Equipment created.", "equipment": item.to_dict()}), 201
+    except Exception:
+        db.session.rollback()
