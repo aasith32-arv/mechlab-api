@@ -106,3 +106,14 @@ def update_assignment(assignment_id):
 def delete_assignment(assignment_id):
     assignment = Assignment.query.get(assignment_id)
     if not assignment:
+        return jsonify({"error": "Assignment not found."}), 404
+    if not owner_or_roles(assignment.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
+
+    try:
+        db.session.delete(assignment)
+        db.session.commit()
+        return jsonify({"message": "Assignment deleted."}), 200
+    except Exception:
+        db.session.rollback()
+        raise
