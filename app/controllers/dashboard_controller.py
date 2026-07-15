@@ -70,3 +70,21 @@ def get_dashboard():
     }), 200
 
 
+def export_dashboard_pdf():
+    user_id = int(get_jwt_identity())
+    claims = get_jwt()
+    role = claims.get("role")
+    user = User.query.get(user_id)
+
+    resp, status = get_dashboard()
+    data = resp.get_json()["dashboard"]
+    lines = [f"{k}: {v}" for k, v in data.items() if not isinstance(v, list)]
+    if data.get("recent_sessions"):
+        lines.append("Recent sessions:")
+        for s in data["recent_sessions"]:
+            lines.append(f"  Session #{s['id']} — {s['status']}")
+
+    sections = [
+        {"heading": "User", "lines": [f"{user.full_name} ({role})" if user else role]},
+        {"heading": "Summary", "lines": lines},
+    ]
