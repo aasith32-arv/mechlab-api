@@ -88,3 +88,21 @@ def submit_quiz_attempt(attempt_id):
         attempt.score = earned
         attempt.percentage = round(percentage, 2)
         attempt.passed = passed
+        attempt.status = "graded"
+        attempt.submitted_at = utc_now()
+
+        if passed:
+            record = ProgressRecord.query.filter_by(
+                student_id=attempt.student_id, lab_module_id=quiz.lab_module_id
+            ).first()
+            if record:
+                record.quizzes_passed += 1
+                record.last_activity_at = utc_now()
+
+        db.session.commit()
+        return jsonify({"message": "Attempt submitted.", "quiz_attempt": attempt.to_dict()}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
