@@ -196,3 +196,21 @@ def complete_session(session_id):
     if session.student_id != user_id:
         return jsonify({"error": "Forbidden."}), 403
     if session.status != "in_progress":
+        return jsonify({"error": "Session is not in progress."}), 400
+
+    steps = list(session.steps.order_by(SessionStep.step_number))
+    total_score = sum(s.score_awarded or 0 for s in steps)
+    max_score = session.experiment.max_score if session.experiment else 100
+    session.score = min(total_score, max_score)
+    session.ai_summary = ai_service.generate_session_summary(session, steps)
+    session.status = "completed"
+    session.completed_at = utc_now()
+
+    if session.assignment_id:
+        assignment = Assignment.query.get(session.assignment_id)
+        if assignment:
+            assignment.status = "completed"
+
+    try:
+        _update_progress(session.student_id, session.experiment)
+        db.session.commit()
