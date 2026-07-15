@@ -16,3 +16,21 @@ class ExperimentSession(db.Model):
     )
     score = db.Column(db.Integer, nullable=True)
     ai_summary = db.Column(db.Text, nullable=True)
+    started_at = db.Column(db.DateTime, default=utc_now, nullable=False)
+    completed_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
+
+    steps = db.relationship("SessionStep", backref="session", lazy="dynamic", cascade="all, delete-orphan")
+
+    def to_dict(self, include_steps=False):
+        data = {
+            "id": self.id,
+            "student_id": self.student_id,
+            "experiment_id": self.experiment_id,
+            "assignment_id": self.assignment_id,
+            "status": self.status,
+            "score": self.score,
+            "ai_summary": self.ai_summary,
+            "started_at": self.started_at.isoformat() if self.started_at else None,
+            "completed_at": self.completed_at.isoformat() if self.completed_at else None,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
