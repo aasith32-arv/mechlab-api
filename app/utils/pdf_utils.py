@@ -52,3 +52,13 @@ def document_pdf_response(filename, title, sections):
     for section in sections:
         elements.append(Paragraph(section.get("heading", ""), heading_style))
         for line in section.get("lines", []):
+            elements.append(Paragraph(str(line).replace("\n", "<br/>"), body_style))
+        elements.append(Spacer(1, 0.1 * inch))
+
+    doc.build(elements)
+    buffer.seek(0)
+    return Response(
+        buffer.getvalue(),
+        mimetype="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
