@@ -16,3 +16,21 @@ def chat():
 
     user_id = int(get_jwt_identity())
     session_id = data.get("session_id")
+    module_id = data.get("module_id")
+
+    context = {}
+    if module_id:
+        module = LabModule.query.get(module_id)
+        if module:
+            context["module_name"] = module.name
+    if session_id:
+        session = ExperimentSession.query.get(session_id)
+        if session:
+            experiment = Experiment.query.get(session.experiment_id)
+            context["experiment_title"] = experiment.title if experiment else None
+            context["recent_steps"] = [
+                s.action_description for s in session.steps.order_by(None).limit(5)
+            ]
+
+    reply = ai_service.chat_assistant(data["message"], context)
+
