@@ -34,3 +34,10 @@ class ExperimentSession(db.Model):
             "started_at": self.started_at.isoformat() if self.started_at else None,
             "completed_at": self.completed_at.isoformat() if self.completed_at else None,
             "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+        if include_steps:
+            data["steps"] = [s.to_dict() for s in self.steps.order_by(SessionStep.step_number)]
+        return data
+
+
+from app.models.session_step_model import SessionStep  # noqa: E402
