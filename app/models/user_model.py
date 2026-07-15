@@ -34,3 +34,12 @@ class User(db.Model):
     def to_dict(self):
         return {
             "id": self.id,
+            "email": self.email,
+            "role": self.role,
+            "full_name": self.full_name,
+            "institution": self.institution,
+            "program": self.program,
+            "avatar_url": self.avatar_url,
+            "is_active": self.is_active,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
