@@ -160,3 +160,21 @@ def add_experiment_equipment(experiment_id):
         return jsonify({"error": "Forbidden."}), 403
 
     data = request.get_json(silent=True) or {}
+    errors = []
+    if not data.get("equipment_id"):
+        errors.append("equipment_id is required.")
+    if not data.get("role"):
+        errors.append("role is required.")
+    elif data.get("role") not in VALID_ROLES:
+        errors.append("Invalid role.")
+    if errors:
+        return jsonify({"errors": errors}), 400
+
+    if not Equipment.query.get(data["equipment_id"]):
+        return jsonify({"error": "Equipment not found."}), 404
+    if ExperimentEquipment.query.filter_by(experiment_id=experiment_id, equipment_id=data["equipment_id"]).first():
+        return jsonify({"error": "Equipment already linked to this experiment."}), 400
+
+    try:
+        link = ExperimentEquipment(
+            experiment_id=experiment_id,
