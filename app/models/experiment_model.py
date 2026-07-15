@@ -34,3 +34,8 @@ class Experiment(db.Model):
             "max_score": self.max_score,
             "simulation_type": self.simulation_type,
             "is_published": self.is_published,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+        if include_equipment:
+            data["equipment_links"] = [link.to_dict(include_equipment=True) for link in self.equipment_links]
+        return data
