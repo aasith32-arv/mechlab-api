@@ -34,3 +34,21 @@ def create_assignment():
             due_at = datetime.fromisoformat(data["due_at"].replace("Z", "+00:00")).replace(tzinfo=None)
         except ValueError:
             return jsonify({"errors": ["Invalid due_at format."]}), 400
+
+    try:
+        assignment = Assignment(
+            instructor_id=instructor_id,
+            student_id=data["student_id"],
+            experiment_id=data["experiment_id"],
+            due_at=due_at,
+            notes=data.get("notes"),
+            status="assigned",
+        )
+        db.session.add(assignment)
+        db.session.commit()
+        return jsonify({"message": "Assignment created.", "assignment": assignment.to_dict()}), 201
+    except Exception:
+        db.session.rollback()
+        raise
+
+
