@@ -178,3 +178,21 @@ def import_lab_modules_csv():
         if LabModule.query.filter_by(slug=row["slug"]).first():
             skipped += 1
             continue
+        if row["difficulty"] not in VALID_DIFFICULTIES:
+            row_errors.append({"row": i, "message": "Invalid difficulty."})
+            continue
+        try:
+            module = LabModule(
+                instructor_id=instructor_id,
+                name=row["name"],
+                slug=row["slug"],
+                description=row.get("description"),
+                difficulty=row["difficulty"],
+                is_published=False,
+            )
+            db.session.add(module)
+            created += 1
+        except Exception as exc:
+            row_errors.append({"row": i, "message": str(exc)})
+
+    try:
