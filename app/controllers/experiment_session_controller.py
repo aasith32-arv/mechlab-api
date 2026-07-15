@@ -214,3 +214,21 @@ def complete_session(session_id):
     try:
         _update_progress(session.student_id, session.experiment)
         db.session.commit()
+        return jsonify({"message": "Session completed.", "session": session.to_dict(include_steps=True)}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def abandon_session(session_id):
+    session = ExperimentSession.query.get(session_id)
+    if not session:
+        return jsonify({"error": "Session not found."}), 404
+
+    user_id = int(get_jwt_identity())
+    if session.student_id != user_id:
+        return jsonify({"error": "Forbidden."}), 403
+
+    try:
+        session.status = "abandoned"
+        db.session.commit()
