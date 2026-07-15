@@ -268,3 +268,21 @@ def export_session_pdf(session_id):
 
     return document_pdf_response(f"session_{session_id}.pdf", "Experiment Session Report", sections)
 
+
+def export_sessions_csv():
+    fmt = request.args.get("format", "csv")
+    headers = ["student", "experiment", "module", "status", "score", "started_at", "completed_at"]
+    rows = []
+    for s in ExperimentSession.query.order_by(ExperimentSession.id).all():
+        student = User.query.get(s.student_id)
+        experiment = s.experiment
+        module = experiment.lab_module.name if experiment and experiment.lab_module else ""
+        rows.append([
+            student.full_name if student else s.student_id,
+            experiment.title if experiment else s.experiment_id,
+            module,
+            s.status,
+            s.score or "",
+            s.started_at.isoformat() if s.started_at else "",
+            s.completed_at.isoformat() if s.completed_at else "",
+        ])
