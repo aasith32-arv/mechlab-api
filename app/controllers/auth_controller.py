@@ -16,3 +16,21 @@ def _validate_register_payload(data):
     if not data.get("password"):
         errors.append("password is required.")
     if not data.get("full_name"):
+        errors.append("full_name is required.")
+    if not data.get("institution"):
+        errors.append("institution is required.")
+    if not data.get("program"):
+        errors.append("program is required.")
+    elif data.get("program") not in VALID_PROGRAMS:
+        errors.append("Invalid program.")
+    role = data.get("role", "student")
+    if role not in VALID_ROLES:
+        errors.append("Invalid role.")
+    elif role != "student":
+        errors.append("Only student self-registration is allowed.")
+    return errors
+
+
+def register():
+    data = request.get_json(silent=True) or {}
+    errors = _validate_register_payload(data)
