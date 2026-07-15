@@ -52,3 +52,21 @@ def create_experiment():
         )
         db.session.add(experiment)
         db.session.commit()
+        return jsonify({"message": "Experiment created.", "experiment": experiment.to_dict()}), 201
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def get_experiments():
+    module_id = request.args.get("module_id")
+    published = request.args.get("published")
+
+    claims = get_jwt()
+    role = claims.get("role")
+    query = Experiment.query
+    if role == "student":
+        query = query.filter_by(is_published=True)
+    if module_id:
+        query = query.filter_by(lab_module_id=int(module_id))
+    if published == "true":
