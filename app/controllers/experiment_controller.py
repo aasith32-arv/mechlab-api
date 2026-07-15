@@ -142,3 +142,21 @@ def delete_experiment(experiment_id):
         return jsonify({"error": "Experiment not found."}), 404
     if not owner_or_roles(experiment.instructor_id, "admin"):
         return jsonify({"error": "Forbidden."}), 403
+
+    try:
+        db.session.delete(experiment)
+        db.session.commit()
+        return jsonify({"message": "Experiment deleted."}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def add_experiment_equipment(experiment_id):
+    experiment = Experiment.query.get(experiment_id)
+    if not experiment:
+        return jsonify({"error": "Experiment not found."}), 404
+    if not owner_or_roles(experiment.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
+
+    data = request.get_json(silent=True) or {}
