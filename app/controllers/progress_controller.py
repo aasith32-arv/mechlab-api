@@ -70,3 +70,12 @@ def export_progress_csv():
         rows.append([
             student.full_name if student else r.student_id,
             module.name if module else r.lab_module_id,
+            r.experiments_done,
+            r.experiments_total,
+            round(r.avg_score, 2),
+            r.quizzes_passed,
+            r.last_activity_at.isoformat() if r.last_activity_at else "",
+        ])
+    if fmt == "pdf":
+        return table_pdf_response("progress.pdf", "Student Progress Export", headers, rows)
+    return rows_to_csv_response("progress.csv", headers, rows)
