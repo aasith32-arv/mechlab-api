@@ -106,3 +106,21 @@ def update_equipment(equipment_id):
 
 
 def delete_equipment(equipment_id):
+    item = Equipment.query.get(equipment_id)
+    if not item:
+        return jsonify({"error": "Equipment not found."}), 404
+
+    try:
+        db.session.delete(item)
+        db.session.commit()
+        return jsonify({"message": "Equipment deleted."}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def export_equipment_csv():
+    headers = ["name", "slug", "category", "description", "safety_notes"]
+    rows = [
+        [e.name, e.slug, e.category, e.description or "", e.safety_notes or ""]
+        for e in Equipment.query.order_by(Equipment.id).all()
