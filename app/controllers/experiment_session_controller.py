@@ -250,3 +250,21 @@ def export_session_pdf(session_id):
 
     experiment = session.experiment
     student = User.query.get(session.student_id)
+    sections = [
+        {"heading": "Session Info", "lines": [
+            f"Student: {student.full_name if student else session.student_id}",
+            f"Experiment: {experiment.title if experiment else session.experiment_id}",
+            f"Status: {session.status}",
+            f"Score: {session.score}",
+        ]},
+        {"heading": "AI Summary", "lines": [session.ai_summary or "N/A"]},
+    ]
+    step_lines = []
+    for step in session.steps.order_by(SessionStep.step_number):
+        step_lines.append(
+            f"Step {step.step_number}: {step.action_description} | Score: {step.score_awarded} | Feedback: {step.ai_feedback}"
+        )
+    sections.append({"heading": "Steps", "lines": step_lines or ["No steps recorded."]})
+
+    return document_pdf_response(f"session_{session_id}.pdf", "Experiment Session Report", sections)
+
