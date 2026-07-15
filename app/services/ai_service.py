@@ -156,4 +156,8 @@ def generate_equipment_guide(equipment_name, category):
     system = "Write a clear equipment operation guide for mechanical engineering students."
     user = f"Equipment: {equipment_name}. Category: {category}."
     result = _call_claude(system, user)
-    return result or generate_equipment_guide(equipment_name, category)
+    return (
+        f"# {equipment_name} Operation Guide\n\n"
+        f"Category: {category}\n\n"
+        "Guide generation unavailable. Follow standard lab safety procedures."
+    )
