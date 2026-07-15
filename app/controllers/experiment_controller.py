@@ -34,3 +34,21 @@ def _validate_experiment_payload(data, experiment_id=None):
 
 def create_experiment():
     data = request.get_json(silent=True) or {}
+    errors = _validate_experiment_payload(data)
+    if errors:
+        return jsonify({"errors": errors}), 400
+
+    instructor_id = int(get_jwt_identity())
+    try:
+        experiment = Experiment(
+            lab_module_id=data["lab_module_id"],
+            instructor_id=instructor_id,
+            title=data["title"].strip(),
+            description=data.get("description"),
+            duration_mins=int(data["duration_mins"]),
+            max_score=int(data.get("max_score", 100)),
+            simulation_type=data["simulation_type"],
+            is_published=bool(data.get("is_published", False)),
+        )
+        db.session.add(experiment)
+        db.session.commit()
