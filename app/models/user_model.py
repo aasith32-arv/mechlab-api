@@ -1,0 +1,18 @@
+from werkzeug.security import generate_password_hash, check_password_hash
+from app.extensions import db
+from app.utils import utc_now
+
+
+class User(db.Model):
+    __tablename__ = "users"
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    email = db.Column(db.String(255), unique=True, nullable=False)
+    password = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.Enum("admin", "instructor", "student", name="user_role"), default="student", nullable=False)
+    full_name = db.Column(db.String(255), nullable=False)
+    institution = db.Column(db.String(255), nullable=False)
+    program = db.Column(db.Enum("mechanical", "automobile", "vocational", name="user_program"), nullable=False)
+    avatar_url = db.Column(db.String(512), nullable=True)
+    is_active = db.Column(db.Boolean, default=True, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
