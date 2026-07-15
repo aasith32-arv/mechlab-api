@@ -88,3 +88,21 @@ def logout():
 
 def get_profile():
     user_id = int(get_jwt_identity())
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({"error": "User not found."}), 404
+    return jsonify({"user": user.to_dict()}), 200
+
+
+def update_profile():
+    user_id = int(get_jwt_identity())
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({"error": "User not found."}), 404
+
+    data = request.get_json(silent=True) or {}
+    errors = []
+    if "full_name" in data and not data["full_name"]:
+        errors.append("full_name cannot be empty.")
+    if "institution" in data and not data["institution"]:
+        errors.append("institution cannot be empty.")
