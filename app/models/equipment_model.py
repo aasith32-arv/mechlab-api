@@ -16,3 +16,21 @@ class Equipment(db.Model):
     model_3d_url = db.Column(db.String(512), nullable=True)
     operation_steps = db.Column(db.Text, nullable=True)
     safety_notes = db.Column(db.Text, nullable=True)
+    is_active = db.Column(db.Boolean, default=True, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
+
+    experiment_links = db.relationship("ExperimentEquipment", backref="equipment", lazy="dynamic")
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "slug": self.slug,
+            "category": self.category,
+            "description": self.description,
+            "model_3d_url": self.model_3d_url,
+            "operation_steps": self.operation_steps,
+            "safety_notes": self.safety_notes,
+            "is_active": self.is_active,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
