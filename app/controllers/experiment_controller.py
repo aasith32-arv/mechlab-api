@@ -70,3 +70,21 @@ def get_experiments():
     if module_id:
         query = query.filter_by(lab_module_id=int(module_id))
     if published == "true":
+        query = query.filter_by(is_published=True)
+    elif published == "false":
+        query = query.filter_by(is_published=False)
+
+    experiments = query.order_by(Experiment.created_at.desc()).all()
+    return jsonify({"experiments": [e.to_dict() for e in experiments]}), 200
+
+
+def get_experiment(experiment_id):
+    experiment = Experiment.query.get(experiment_id)
+    if not experiment:
+        return jsonify({"error": "Experiment not found."}), 404
+
+    claims = get_jwt()
+    role = claims.get("role")
+    user_id = int(get_jwt_identity())
+    if role == "student" and not experiment.is_published:
+        return jsonify({"error": "Experiment not found."}), 404
