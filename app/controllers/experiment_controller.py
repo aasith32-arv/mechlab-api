@@ -214,3 +214,21 @@ def remove_experiment_equipment(experiment_id, link_id):
 def export_experiment_pdf(experiment_id):
     experiment = Experiment.query.get(experiment_id)
     if not experiment:
+        return jsonify({"error": "Experiment not found."}), 404
+    if not owner_or_roles(experiment.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
+
+    sections = [
+        {"heading": "Objectives", "lines": [experiment.description or "N/A"]},
+        {"heading": "Details", "lines": [
+            f"Duration: {experiment.duration_mins} minutes",
+            f"Max score: {experiment.max_score}",
+            f"Type: {experiment.simulation_type}",
+        ]},
+    ]
+    equip_lines = []
+    for link in experiment.equipment_links.order_by(ExperimentEquipment.step_order):
+        name = link.equipment.name if link.equipment else str(link.equipment_id)
+        equip_lines.append(f"{link.step_order}. {name} ({link.role}): {link.instructions or ''}")
+    sections.append({"heading": "Equipment", "lines": equip_lines or ["None linked."]})
+
