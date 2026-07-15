@@ -16,3 +16,21 @@ class QuizAttempt(db.Model):
     status = db.Column(
         db.Enum("in_progress", "submitted", "graded", name="attempt_status"),
         default="in_progress",
+        nullable=False,
+    )
+    submitted_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "student_id": self.student_id,
+            "quiz_id": self.quiz_id,
+            "answers": self.answers,
+            "score": self.score,
+            "percentage": self.percentage,
+            "passed": self.passed,
+            "status": self.status,
+            "submitted_at": self.submitted_at.isoformat() if self.submitted_at else None,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
