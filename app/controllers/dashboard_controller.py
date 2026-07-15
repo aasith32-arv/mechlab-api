@@ -52,3 +52,21 @@ def get_dashboard():
                 "quizzes": quizzes,
                 "assignments": assignments,
                 "recent_sessions": [s.to_dict() for s in recent],
+            }
+        }), 200
+
+    users = User.query.count()
+    modules = LabModule.query.count()
+    experiments = Experiment.query.count()
+    sessions = ExperimentSession.query.count()
+    return jsonify({
+        "dashboard": {
+            "role": "admin",
+            "users": users,
+            "lab_modules": modules,
+            "experiments": experiments,
+            "sessions": sessions,
+        }
+    }), 200
+
+
