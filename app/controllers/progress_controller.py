@@ -16,3 +16,21 @@ def get_my_progress():
         data = r.to_dict()
         module = LabModule.query.get(r.lab_module_id)
         data["module_name"] = module.name if module else None
+        enriched.append(data)
+    return jsonify({"progress_records": enriched}), 200
+
+
+def get_students_progress():
+    module_id = request.args.get("module_id")
+    student_id = request.args.get("student_id")
+
+    query = ProgressRecord.query
+    if module_id:
+        query = query.filter_by(lab_module_id=int(module_id))
+    if student_id:
+        query = query.filter_by(student_id=int(student_id))
+
+    records = query.all()
+    enriched = []
+    for r in records:
+        data = r.to_dict()
