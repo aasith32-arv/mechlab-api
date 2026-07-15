@@ -16,3 +16,21 @@ def rows_to_csv_response(filename, headers, rows):
         mimetype="text/csv",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+def parse_csv_file(file_storage, required_columns):
+    if not file_storage or not file_storage.filename:
+        return [], ["No file provided."]
+
+    try:
+        content = file_storage.read().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return [], ["File must be UTF-8 encoded CSV."]
+
+    reader = csv.DictReader(io.StringIO(content))
+    if not reader.fieldnames:
+        return [], ["CSV file is empty or missing headers."]
+
+    fieldnames = [h.strip() for h in reader.fieldnames]
+    missing = [col for col in required_columns if col not in fieldnames]
+    if missing:
