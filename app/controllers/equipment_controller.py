@@ -52,3 +52,21 @@ def create_equipment():
         return jsonify({"message": "Equipment created.", "equipment": item.to_dict()}), 201
     except Exception:
         db.session.rollback()
+        raise
+
+
+def get_equipment_list():
+    q = request.args.get("q", "").strip()
+    category = request.args.get("category")
+    active = request.args.get("active")
+
+    query = Equipment.query
+    if q:
+        query = query.filter(Equipment.name.ilike(f"%{q}%"))
+    if category:
+        query = query.filter_by(category=category)
+    if active == "true":
+        query = query.filter_by(is_active=True)
+    elif active == "false":
+        query = query.filter_by(is_active=False)
+
