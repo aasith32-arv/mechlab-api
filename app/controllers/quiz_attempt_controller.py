@@ -34,3 +34,21 @@ def start_quiz_attempt():
         db.session.rollback()
         raise
 
+
+def update_quiz_attempt(attempt_id):
+    attempt = QuizAttempt.query.get(attempt_id)
+    if not attempt:
+        return jsonify({"error": "Quiz attempt not found."}), 404
+
+    user_id = int(get_jwt_identity())
+    if attempt.student_id != user_id:
+        return jsonify({"error": "Forbidden."}), 403
+    if attempt.status != "in_progress":
+        return jsonify({"error": "Attempt is not in progress."}), 400
+
+    data = request.get_json(silent=True) or {}
+    if "answers" not in data:
+        return jsonify({"errors": ["answers is required."]}), 400
+
+    try:
+        answers = data["answers"]
