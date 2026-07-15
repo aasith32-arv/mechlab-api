@@ -88,3 +88,21 @@ def update_assignment(assignment_id):
     data = request.get_json(silent=True) or {}
     try:
         if "due_at" in data:
+            if data["due_at"]:
+                assignment.due_at = datetime.fromisoformat(data["due_at"].replace("Z", "+00:00")).replace(tzinfo=None)
+            else:
+                assignment.due_at = None
+        if "notes" in data:
+            assignment.notes = data["notes"]
+        if "status" in data:
+            assignment.status = data["status"]
+        db.session.commit()
+        return jsonify({"message": "Assignment updated.", "assignment": assignment.to_dict()}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def delete_assignment(assignment_id):
+    assignment = Assignment.query.get(assignment_id)
+    if not assignment:
