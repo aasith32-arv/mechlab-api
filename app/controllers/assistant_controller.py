@@ -52,3 +52,21 @@ def equipment_guide():
     guide = ai_service.generate_equipment_guide(
         data["equipment_name"],
         data.get("category", "manufacturing"),
+    )
+    return jsonify({"message": "Equipment guide generated.", "guide": guide}), 200
+
+
+def quiz_suggest():
+    data = request.get_json(silent=True) or {}
+    if not data.get("topic"):
+        return jsonify({"errors": ["topic is required."]}), 400
+
+    module_name = "General"
+    if data.get("module_id"):
+        module = LabModule.query.get(data["module_id"])
+        if module:
+            module_name = module.name
+
+    questions = ai_service.suggest_quiz_questions(
+        data["topic"],
+        module_name,
