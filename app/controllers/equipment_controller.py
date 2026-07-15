@@ -142,3 +142,21 @@ def import_equipment_csv():
     created = skipped = 0
     row_errors = []
     for i, row in enumerate(rows, start=2):
+        if Equipment.query.filter((Equipment.name == row["name"]) | (Equipment.slug == row["slug"])).first():
+            skipped += 1
+            continue
+        if row["category"] not in VALID_CATEGORIES:
+            row_errors.append({"row": i, "message": "Invalid category."})
+            continue
+        try:
+            item = Equipment(
+                name=row["name"],
+                slug=row["slug"],
+                category=row["category"],
+                description=row.get("description"),
+                safety_notes=row.get("safety_notes"),
+            )
+            db.session.add(item)
+            created += 1
+        except Exception as exc:
+            row_errors.append({"row": i, "message": str(exc)})
