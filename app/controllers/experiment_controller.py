@@ -88,3 +88,21 @@ def get_experiment(experiment_id):
     user_id = int(get_jwt_identity())
     if role == "student" and not experiment.is_published:
         return jsonify({"error": "Experiment not found."}), 404
+    if role == "instructor" and not experiment.is_published and experiment.instructor_id != user_id:
+        return jsonify({"error": "Experiment not found."}), 404
+
+    return jsonify({"experiment": experiment.to_dict(include_equipment=True)}), 200
+
+
+def update_experiment(experiment_id):
+    experiment = Experiment.query.get(experiment_id)
+    if not experiment:
+        return jsonify({"error": "Experiment not found."}), 404
+    if not owner_or_roles(experiment.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
+
+    data = request.get_json(silent=True) or {}
+    errors = _validate_experiment_payload(data, experiment_id)
+    if errors:
+        return jsonify({"errors": errors}), 400
+
