@@ -70,3 +70,21 @@ def login():
         return jsonify({"errors": ["email and password are required."]}), 400
 
     user = User.query.filter_by(email=email).first()
+    if not user or not user.check_password(password):
+        return jsonify({"error": "Invalid credentials."}), 401
+    if not user.is_active:
+        return jsonify({"error": "Account is deactivated."}), 403
+
+    token = create_access_token(
+        identity=str(user.id),
+        additional_claims={"role": user.role, "email": user.email},
+    )
+    return jsonify({"access_token": token, "user": user.to_dict()}), 200
+
+
+def logout():
+    return jsonify({"message": "Logged out successfully."}), 200
+
+
+def get_profile():
+    user_id = int(get_jwt_identity())
