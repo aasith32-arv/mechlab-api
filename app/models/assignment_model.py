@@ -16,3 +16,20 @@ class Assignment(db.Model):
         default="assigned",
         nullable=False,
     )
+    notes = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
+
+    instructor = db.relationship("User", foreign_keys=[instructor_id])
+    assigned_student = db.relationship("User", foreign_keys=[student_id])
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "instructor_id": self.instructor_id,
+            "student_id": self.student_id,
+            "experiment_id": self.experiment_id,
+            "due_at": self.due_at.isoformat() if self.due_at else None,
+            "status": self.status,
+            "notes": self.notes,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
