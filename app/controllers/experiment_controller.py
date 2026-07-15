@@ -16,3 +16,21 @@ VALID_ROLES = {"primary", "secondary", "tool"}
 
 def _validate_experiment_payload(data, experiment_id=None):
     errors = []
+    if not experiment_id:
+        if not data.get("lab_module_id"):
+            errors.append("lab_module_id is required.")
+        if not data.get("title"):
+            errors.append("title is required.")
+        if not data.get("duration_mins"):
+            errors.append("duration_mins is required.")
+        if not data.get("simulation_type"):
+            errors.append("simulation_type is required.")
+    if "simulation_type" in data and data["simulation_type"] not in VALID_SIM_TYPES:
+        errors.append("Invalid simulation_type.")
+    if "lab_module_id" in data and not LabModule.query.get(data["lab_module_id"]):
+        errors.append("lab_module_id not found.")
+    return errors
+
+
+def create_experiment():
+    data = request.get_json(silent=True) or {}
