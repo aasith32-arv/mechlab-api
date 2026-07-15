@@ -196,3 +196,21 @@ def remove_experiment_equipment(experiment_id, link_id):
     if not experiment:
         return jsonify({"error": "Experiment not found."}), 404
     if not owner_or_roles(experiment.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
+
+    link = ExperimentEquipment.query.filter_by(id=link_id, experiment_id=experiment_id).first()
+    if not link:
+        return jsonify({"error": "Equipment link not found."}), 404
+
+    try:
+        db.session.delete(link)
+        db.session.commit()
+        return jsonify({"message": "Equipment link removed."}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def export_experiment_pdf(experiment_id):
+    experiment = Experiment.query.get(experiment_id)
+    if not experiment:
