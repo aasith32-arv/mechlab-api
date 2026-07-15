@@ -34,3 +34,21 @@ def create_lab_module():
     if errors:
         return jsonify({"errors": errors}), 400
 
+    instructor_id = int(get_jwt_identity())
+    try:
+        module = LabModule(
+            instructor_id=instructor_id,
+            name=data["name"].strip(),
+            slug=data["slug"].strip(),
+            description=data.get("description"),
+            difficulty=data["difficulty"],
+            thumbnail_url=data.get("thumbnail_url"),
+            is_published=bool(data.get("is_published", False)),
+        )
+        db.session.add(module)
+        db.session.commit()
+        return jsonify({"message": "Lab module created.", "lab_module": module.to_dict()}), 201
+    except Exception:
+        db.session.rollback()
+        raise
+
