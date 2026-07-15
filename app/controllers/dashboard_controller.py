@@ -34,3 +34,21 @@ def get_dashboard():
                 "pending_assignments": assignments,
                 "recent_sessions": [s.to_dict() for s in recent],
             }
+        }), 200
+
+    if role == "instructor":
+        modules = LabModule.query.filter_by(instructor_id=user_id).count()
+        experiments = Experiment.query.filter_by(instructor_id=user_id).count()
+        quizzes = Quiz.query.filter_by(instructor_id=user_id).count()
+        assignments = Assignment.query.filter_by(instructor_id=user_id).count()
+        recent = ExperimentSession.query.join(Experiment).filter(
+            Experiment.instructor_id == user_id
+        ).order_by(ExperimentSession.started_at.desc()).limit(5).all()
+        return jsonify({
+            "dashboard": {
+                "role": "instructor",
+                "modules": modules,
+                "experiments": experiments,
+                "quizzes": quizzes,
+                "assignments": assignments,
+                "recent_sessions": [s.to_dict() for s in recent],
