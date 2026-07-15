@@ -16,3 +16,14 @@ class ExperimentEquipment(db.Model):
 
     def to_dict(self, include_equipment=False):
         data = {
+            "id": self.id,
+            "experiment_id": self.experiment_id,
+            "equipment_id": self.equipment_id,
+            "role": self.role,
+            "step_order": self.step_order,
+            "instructions": self.instructions,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+        if include_equipment and self.equipment:
+            data["equipment"] = self.equipment.to_dict()
+        return data
