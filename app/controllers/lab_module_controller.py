@@ -160,3 +160,21 @@ def export_lab_modules_csv():
     return rows_to_csv_response("lab_modules.csv", headers, rows)
 
 
+def export_lab_modules_pdf():
+    headers = ["Name", "Slug", "Difficulty", "Published"]
+    rows = [[m.name, m.slug, m.difficulty, m.is_published] for m in LabModule.query.all()]
+    return table_pdf_response("lab_modules.pdf", "Lab Modules Catalog", headers, rows)
+
+
+def import_lab_modules_csv():
+    rows, errors = parse_csv_file(request.files.get("file"), ["name", "slug", "description", "difficulty"])
+    if errors:
+        return jsonify({"errors": errors}), 400
+
+    instructor_id = int(get_jwt_identity())
+    created = skipped = 0
+    row_errors = []
+    for i, row in enumerate(rows, start=2):
+        if LabModule.query.filter_by(slug=row["slug"]).first():
+            skipped += 1
+            continue
