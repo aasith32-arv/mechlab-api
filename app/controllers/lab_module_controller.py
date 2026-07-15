@@ -70,3 +70,21 @@ def get_lab_modules():
     if published == "true":
         query = query.filter_by(is_published=True)
     elif published == "false":
+        query = query.filter_by(is_published=False)
+
+    modules = query.order_by(LabModule.created_at.desc()).all()
+    return jsonify({"lab_modules": [m.to_dict() for m in modules]}), 200
+
+
+def get_lab_module(module_id):
+    module = LabModule.query.get(module_id)
+    if not module:
+        return jsonify({"error": "Lab module not found."}), 404
+
+    claims = get_jwt()
+    role = claims.get("role")
+    user_id = int(get_jwt_identity())
+    if role == "student" and not module.is_published:
+        return jsonify({"error": "Lab module not found."}), 404
+    if role == "instructor" and not module.is_published and module.instructor_id != user_id:
+        return jsonify({"error": "Lab module not found."}), 404
