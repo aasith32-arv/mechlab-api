@@ -52,3 +52,21 @@ def register():
         user.set_password(data["password"])
         db.session.add(user)
         db.session.commit()
+        token = create_access_token(
+            identity=str(user.id),
+            additional_claims={"role": user.role, "email": user.email},
+        )
+        return jsonify({"message": "Registration successful.", "access_token": token, "user": user.to_dict()}), 201
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def login():
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
+    if not email or not password:
+        return jsonify({"errors": ["email and password are required."]}), 400
+
+    user = User.query.filter_by(email=email).first()
