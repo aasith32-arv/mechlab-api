@@ -34,3 +34,11 @@ def parse_csv_file(file_storage, required_columns):
     fieldnames = [h.strip() for h in reader.fieldnames]
     missing = [col for col in required_columns if col not in fieldnames]
     if missing:
+        return [], [f"Missing required columns: {', '.join(missing)}"]
+
+    rows = []
+    for row in reader:
+        cleaned = {k.strip(): (v.strip() if v else "") for k, v in row.items() if k}
+        if any(cleaned.values()):
+            rows.append(cleaned)
+    return rows, []
