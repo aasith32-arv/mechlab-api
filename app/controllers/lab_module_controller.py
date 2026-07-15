@@ -106,3 +106,21 @@ def update_lab_module(module_id):
         return jsonify({"errors": errors}), 400
 
     try:
+        for field in ("name", "slug", "description", "difficulty", "thumbnail_url"):
+            if field in data and data[field] is not None:
+                setattr(module, field, data[field].strip() if field in ("name", "slug") else data[field])
+        if "is_published" in data:
+            module.is_published = bool(data["is_published"])
+        db.session.commit()
+        return jsonify({"message": "Lab module updated.", "lab_module": module.to_dict()}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def publish_lab_module(module_id):
+    module = LabModule.query.get(module_id)
+    if not module:
+        return jsonify({"error": "Lab module not found."}), 404
+    if not owner_or_roles(module.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
