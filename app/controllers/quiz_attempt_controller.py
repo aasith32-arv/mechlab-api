@@ -52,3 +52,21 @@ def update_quiz_attempt(attempt_id):
 
     try:
         answers = data["answers"]
+        attempt.answers = json.dumps(answers) if isinstance(answers, dict) else answers
+        db.session.commit()
+        return jsonify({"message": "Answers saved.", "quiz_attempt": attempt.to_dict()}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def submit_quiz_attempt(attempt_id):
+    attempt = QuizAttempt.query.get(attempt_id)
+    if not attempt:
+        return jsonify({"error": "Quiz attempt not found."}), 404
+
+    user_id = int(get_jwt_identity())
+    if attempt.student_id != user_id:
+        return jsonify({"error": "Forbidden."}), 403
+    if attempt.status != "in_progress":
+        return jsonify({"error": "Attempt already submitted."}), 400
