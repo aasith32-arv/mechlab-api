@@ -52,3 +52,21 @@ def export_my_progress_pdf():
         lines.append(
             f"{module.name if module else r.lab_module_id}: "
             f"{r.experiments_done}/{r.experiments_total} experiments, avg {r.avg_score:.1f}, quizzes passed {r.quizzes_passed}"
+        )
+    sections = [
+        {"heading": "Student", "lines": [student.full_name if student else str(student_id)]},
+        {"heading": "Module Progress", "lines": lines or ["No progress recorded yet."]},
+    ]
+    return document_pdf_response("my_progress.pdf", "Student Progress Report", sections)
+
+
+def export_progress_csv():
+    fmt = request.args.get("format", "csv")
+    headers = ["student", "module", "experiments_done", "experiments_total", "avg_score", "quizzes_passed", "last_activity_at"]
+    rows = []
+    for r in ProgressRecord.query.order_by(ProgressRecord.id).all():
+        student = User.query.get(r.student_id)
+        module = LabModule.query.get(r.lab_module_id)
+        rows.append([
+            student.full_name if student else r.student_id,
+            module.name if module else r.lab_module_id,
