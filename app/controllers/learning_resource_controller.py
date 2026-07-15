@@ -106,3 +106,6 @@ def delete_learning_resource(resource_id):
         db.session.delete(resource)
         db.session.commit()
         return jsonify({"message": "Resource deleted."}), 200
+    except Exception:
+        db.session.rollback()
+        raise
