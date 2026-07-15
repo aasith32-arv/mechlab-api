@@ -16,3 +16,21 @@ def _validate_equipment_payload(data, equipment_id=None):
         if not data.get("slug"):
             errors.append("slug is required.")
         if not data.get("category"):
+            errors.append("category is required.")
+    if "name" in data:
+        existing = Equipment.query.filter_by(name=data["name"].strip()).first()
+        if existing and existing.id != equipment_id:
+            errors.append("name already exists.")
+    if "slug" in data:
+        existing = Equipment.query.filter_by(slug=data["slug"].strip()).first()
+        if existing and existing.id != equipment_id:
+            errors.append("slug already exists.")
+    if "category" in data and data["category"] not in VALID_CATEGORIES:
+        errors.append("Invalid category.")
+    return errors
+
+
+def create_equipment():
+    data = request.get_json(silent=True) or {}
+    errors = _validate_equipment_payload(data)
+    if errors:
