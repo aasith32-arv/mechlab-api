@@ -88,3 +88,21 @@ def update_learning_resource(resource_id):
         for field in ("lab_module_id", "title", "resource_type", "url", "description"):
             if field in data and data[field] is not None:
                 setattr(resource, field, data[field])
+        db.session.commit()
+        return jsonify({"message": "Resource updated.", "learning_resource": resource.to_dict()}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def delete_learning_resource(resource_id):
+    resource = LearningResource.query.get(resource_id)
+    if not resource:
+        return jsonify({"error": "Learning resource not found."}), 404
+    if not owner_or_roles(resource.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
+
+    try:
+        db.session.delete(resource)
+        db.session.commit()
+        return jsonify({"message": "Resource deleted."}), 200
