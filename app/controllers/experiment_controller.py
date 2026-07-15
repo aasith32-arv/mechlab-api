@@ -124,3 +124,21 @@ def publish_experiment(experiment_id):
     if not experiment:
         return jsonify({"error": "Experiment not found."}), 404
     if not owner_or_roles(experiment.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
+
+    data = request.get_json(silent=True) or {}
+    try:
+        experiment.is_published = bool(data.get("is_published", True))
+        db.session.commit()
+        return jsonify({"message": "Publish status updated.", "experiment": experiment.to_dict()}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def delete_experiment(experiment_id):
+    experiment = Experiment.query.get(experiment_id)
+    if not experiment:
+        return jsonify({"error": "Experiment not found."}), 404
+    if not owner_or_roles(experiment.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
