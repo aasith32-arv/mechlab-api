@@ -34,3 +34,5 @@ class Quiz(db.Model):
             data["questions"] = [q.to_dict(hide_answer=hide_answers) for q in self.questions.order_by(QuizQuestion.order_index)]
         return data
 
+
+from app.models.quiz_question_model import QuizQuestion  # noqa: E402
