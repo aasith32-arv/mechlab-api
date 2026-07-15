@@ -232,3 +232,21 @@ def abandon_session(session_id):
     try:
         session.status = "abandoned"
         db.session.commit()
+        return jsonify({"message": "Session abandoned.", "session": session.to_dict()}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def export_session_pdf(session_id):
+    session = ExperimentSession.query.get(session_id)
+    if not session:
+        return jsonify({"error": "Session not found."}), 404
+
+    claims = get_jwt()
+    user_id = int(get_jwt_identity())
+    if claims.get("role") == "student" and session.student_id != user_id:
+        return jsonify({"error": "Forbidden."}), 403
+
+    experiment = session.experiment
+    student = User.query.get(session.student_id)
