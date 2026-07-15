@@ -16,3 +16,10 @@ class AIConversation(db.Model):
 
     def to_dict(self):
         return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "experiment_session_id": self.experiment_session_id,
+            "role": self.role,
+            "message": self.message,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
