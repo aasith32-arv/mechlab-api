@@ -124,3 +124,21 @@ def submit_session_step(session_id):
     if not session:
         return jsonify({"error": "Session not found."}), 404
 
+    user_id = int(get_jwt_identity())
+    if session.student_id != user_id:
+        return jsonify({"error": "Forbidden."}), 403
+    if session.status != "in_progress":
+        return jsonify({"error": "Session is not in progress."}), 400
+
+    data = request.get_json(silent=True) or {}
+    if not data.get("action_description"):
+        return jsonify({"errors": ["action_description is required."]}), 400
+
+    next_step = session.steps.count() + 1
+    if SessionStep.query.filter_by(experiment_session_id=session_id, step_number=next_step).first():
+        return jsonify({"error": "Step already submitted."}), 400
+
+    equipment_link = None
+    if data.get("experiment_equipment_id"):
+        equipment_link = ExperimentEquipment.query.get(data["experiment_equipment_id"])
+
