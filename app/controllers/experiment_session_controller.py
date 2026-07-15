@@ -160,3 +160,21 @@ def submit_session_step(session_id):
         analysis = {
             "ai_feedback": "AI unavailable.",
             "is_correct": None,
+            "score_awarded": None,
+            "expected_outcome": None,
+        }
+
+    try:
+        step = SessionStep(
+            experiment_session_id=session_id,
+            experiment_equipment_id=data.get("experiment_equipment_id"),
+            step_number=next_step,
+            action_description=data["action_description"],
+            student_input=data.get("student_input"),
+            expected_outcome=analysis.get("expected_outcome"),
+            ai_feedback=analysis.get("ai_feedback"),
+            is_correct=analysis.get("is_correct"),
+            score_awarded=analysis.get("score_awarded"),
+            completed_at=utc_now(),
+        )
+        db.session.add(step)
