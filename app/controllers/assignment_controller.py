@@ -16,3 +16,21 @@ def create_assignment():
         errors.append("student_id is required.")
     if not data.get("experiment_id"):
         errors.append("experiment_id is required.")
+    if errors:
+        return jsonify({"errors": errors}), 400
+
+    if not User.query.get(data["student_id"]):
+        return jsonify({"error": "Student not found."}), 404
+    if not Experiment.query.get(data["experiment_id"]):
+        return jsonify({"error": "Experiment not found."}), 404
+
+    if Assignment.query.filter_by(student_id=data["student_id"], experiment_id=data["experiment_id"]).first():
+        return jsonify({"error": "Assignment already exists for this student and experiment."}), 400
+
+    instructor_id = int(get_jwt_identity())
+    due_at = None
+    if data.get("due_at"):
+        try:
+            due_at = datetime.fromisoformat(data["due_at"].replace("Z", "+00:00")).replace(tzinfo=None)
+        except ValueError:
+            return jsonify({"errors": ["Invalid due_at format."]}), 400
