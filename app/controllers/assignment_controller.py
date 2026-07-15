@@ -52,3 +52,21 @@ def create_assignment():
         raise
 
 
+def get_my_assignments():
+    student_id = int(get_jwt_identity())
+    status = request.args.get("status")
+
+    query = Assignment.query.filter_by(student_id=student_id)
+    if status:
+        query = query.filter_by(status=status)
+
+    assignments = query.order_by(Assignment.created_at.desc()).all()
+    return jsonify({"assignments": [a.to_dict() for a in assignments]}), 200
+
+
+def get_assignments():
+    claims = get_jwt()
+    role = claims.get("role")
+    user_id = int(get_jwt_identity())
+
+    if role == "instructor":
