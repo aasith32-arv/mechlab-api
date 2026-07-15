@@ -34,3 +34,21 @@ def create_learning_resource():
         return jsonify({"errors": errors}), 400
 
     instructor_id = int(get_jwt_identity())
+    try:
+        resource = LearningResource(
+            lab_module_id=data["lab_module_id"],
+            instructor_id=instructor_id,
+            title=data["title"].strip(),
+            resource_type=data["resource_type"],
+            url=data["url"].strip(),
+            description=data.get("description"),
+        )
+        db.session.add(resource)
+        db.session.commit()
+        return jsonify({"message": "Resource created.", "learning_resource": resource.to_dict()}), 201
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def get_learning_resources():
