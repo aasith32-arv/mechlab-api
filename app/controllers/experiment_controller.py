@@ -178,3 +178,21 @@ def add_experiment_equipment(experiment_id):
     try:
         link = ExperimentEquipment(
             experiment_id=experiment_id,
+            equipment_id=data["equipment_id"],
+            role=data["role"],
+            step_order=int(data.get("step_order", 1)),
+            instructions=data.get("instructions"),
+        )
+        db.session.add(link)
+        db.session.commit()
+        return jsonify({"message": "Equipment linked.", "equipment_link": link.to_dict(include_equipment=True)}), 201
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def remove_experiment_equipment(experiment_id, link_id):
+    experiment = Experiment.query.get(experiment_id)
+    if not experiment:
+        return jsonify({"error": "Experiment not found."}), 404
+    if not owner_or_roles(experiment.instructor_id, "admin"):
