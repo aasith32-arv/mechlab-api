@@ -70,3 +70,6 @@ def quiz_suggest():
     questions = ai_service.suggest_quiz_questions(
         data["topic"],
         module_name,
+        data.get("count", 5),
+    )
+    return jsonify({"message": "Questions suggested.", "questions": questions}), 200
