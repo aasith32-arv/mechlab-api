@@ -160,3 +160,11 @@ def import_equipment_csv():
             created += 1
         except Exception as exc:
             row_errors.append({"row": i, "message": str(exc)})
+
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
+
+    return jsonify({"created": created, "skipped": skipped, "errors": row_errors}), 200
