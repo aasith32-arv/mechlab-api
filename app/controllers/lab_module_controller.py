@@ -124,3 +124,21 @@ def publish_lab_module(module_id):
         return jsonify({"error": "Lab module not found."}), 404
     if not owner_or_roles(module.instructor_id, "admin"):
         return jsonify({"error": "Forbidden."}), 403
+
+    data = request.get_json(silent=True) or {}
+    try:
+        module.is_published = bool(data.get("is_published", True))
+        db.session.commit()
+        return jsonify({"message": "Publish status updated.", "lab_module": module.to_dict()}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def delete_lab_module(module_id):
+    module = LabModule.query.get(module_id)
+    if not module:
+        return jsonify({"error": "Lab module not found."}), 404
+    if not owner_or_roles(module.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
+
