@@ -70,3 +70,21 @@ def get_assignments():
     user_id = int(get_jwt_identity())
 
     if role == "instructor":
+        query = Assignment.query.filter_by(instructor_id=user_id)
+    else:
+        query = Assignment.query
+
+    assignments = query.order_by(Assignment.created_at.desc()).all()
+    return jsonify({"assignments": [a.to_dict() for a in assignments]}), 200
+
+
+def update_assignment(assignment_id):
+    assignment = Assignment.query.get(assignment_id)
+    if not assignment:
+        return jsonify({"error": "Assignment not found."}), 404
+    if not owner_or_roles(assignment.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
+
+    data = request.get_json(silent=True) or {}
+    try:
+        if "due_at" in data:
