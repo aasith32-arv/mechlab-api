@@ -16,3 +16,21 @@ def get_dashboard():
     user_id = int(get_jwt_identity())
     claims = get_jwt()
     role = claims.get("role")
+
+    if role == "student":
+        sessions = ExperimentSession.query.filter_by(student_id=user_id).count()
+        completed = ExperimentSession.query.filter_by(student_id=user_id, status="completed").count()
+        attempts = QuizAttempt.query.filter_by(student_id=user_id).count()
+        assignments = Assignment.query.filter_by(student_id=user_id, status="assigned").count()
+        recent = ExperimentSession.query.filter_by(student_id=user_id).order_by(
+            ExperimentSession.started_at.desc()
+        ).limit(5).all()
+        return jsonify({
+            "dashboard": {
+                "role": "student",
+                "sessions_total": sessions,
+                "sessions_completed": completed,
+                "quiz_attempts": attempts,
+                "pending_assignments": assignments,
+                "recent_sessions": [s.to_dict() for s in recent],
+            }
