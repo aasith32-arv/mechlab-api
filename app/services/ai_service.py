@@ -139,7 +139,7 @@ def suggest_quiz_questions(topic, module_name, count=5):
                 return json.loads(result[start:end])
         except json.JSONDecodeError:
             pass
-    return suggest_quiz_questions(topic, module_name, count)
+    return []
 
 
 def generate_equipment_guide(equipment_name, category):
