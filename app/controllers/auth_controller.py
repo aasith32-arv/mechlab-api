@@ -124,3 +124,6 @@ def update_profile():
             user.set_password(data["password"])
         db.session.commit()
         return jsonify({"message": "Profile updated.", "user": user.to_dict()}), 200
+    except Exception:
+        db.session.rollback()
+        raise
