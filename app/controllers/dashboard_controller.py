@@ -88,3 +88,4 @@ def export_dashboard_pdf():
         {"heading": "User", "lines": [f"{user.full_name} ({role})" if user else role]},
         {"heading": "Summary", "lines": lines},
     ]
+    return document_pdf_response("dashboard.pdf", "Dashboard Summary", sections)
