@@ -16,3 +16,5 @@ from app.models.ai_conversation_model import AIConversation
 __all__ = [
     "User", "LabModule", "Equipment", "Experiment", "ExperimentEquipment",
     "ExperimentSession", "SessionStep", "Quiz", "QuizQuestion", "QuizAttempt",
+    "LearningResource", "Assignment", "ProgressRecord", "AIConversation",
+]
