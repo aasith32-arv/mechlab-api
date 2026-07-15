@@ -34,3 +34,21 @@ def table_pdf_response(filename, title, headers, rows):
     doc.build(elements)
     buffer.seek(0)
     return Response(
+        buffer.getvalue(),
+        mimetype="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+def document_pdf_response(filename, title, sections):
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=letter, topMargin=0.75 * inch, bottomMargin=0.75 * inch)
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle("Title", parent=styles["Heading1"], fontSize=16, spaceAfter=12)
+    heading_style = ParagraphStyle("Section", parent=styles["Heading2"], fontSize=12, spaceBefore=12, spaceAfter=6)
+    body_style = ParagraphStyle("Body", parent=styles["Normal"], fontSize=10, leading=14)
+
+    elements = [Paragraph(title, title_style), Spacer(1, 0.2 * inch)]
+    for section in sections:
+        elements.append(Paragraph(section.get("heading", ""), heading_style))
+        for line in section.get("lines", []):
