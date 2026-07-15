@@ -106,3 +106,20 @@ def submit_quiz_attempt(attempt_id):
         raise
 
 
+def get_my_quiz_attempts():
+    student_id = int(get_jwt_identity())
+    attempts = QuizAttempt.query.filter_by(student_id=student_id).order_by(QuizAttempt.created_at.desc()).all()
+    return jsonify({"quiz_attempts": [a.to_dict() for a in attempts]}), 200
+
+
+def get_quiz_attempt(attempt_id):
+    attempt = QuizAttempt.query.get(attempt_id)
+    if not attempt:
+        return jsonify({"error": "Quiz attempt not found."}), 404
+
+    claims = get_jwt()
+    user_id = int(get_jwt_identity())
+    if claims.get("role") == "student" and attempt.student_id != user_id:
+        return jsonify({"error": "Forbidden."}), 403
+
+    return jsonify({"quiz_attempt": attempt.to_dict()}), 200
