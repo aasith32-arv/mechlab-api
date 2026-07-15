@@ -88,3 +88,21 @@ def get_lab_module(module_id):
         return jsonify({"error": "Lab module not found."}), 404
     if role == "instructor" and not module.is_published and module.instructor_id != user_id:
         return jsonify({"error": "Lab module not found."}), 404
+
+    return jsonify({"lab_module": module.to_dict()}), 200
+
+
+def update_lab_module(module_id):
+    module = LabModule.query.get(module_id)
+    if not module:
+        return jsonify({"error": "Lab module not found."}), 404
+
+    if not owner_or_roles(module.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
+
+    data = request.get_json(silent=True) or {}
+    errors = _validate_lab_module_payload(data, module_id)
+    if errors:
+        return jsonify({"errors": errors}), 400
+
+    try:
