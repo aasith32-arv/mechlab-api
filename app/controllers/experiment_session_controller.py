@@ -178,3 +178,21 @@ def submit_session_step(session_id):
             completed_at=utc_now(),
         )
         db.session.add(step)
+        db.session.commit()
+        if ai_failed and not ai_service.is_mock_mode():
+            return jsonify({"error": "AI analysis failed.", "step": step.to_dict()}), 502
+        return jsonify({"message": "Step submitted.", "step": step.to_dict()}), 201
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def complete_session(session_id):
+    session = ExperimentSession.query.get(session_id)
+    if not session:
+        return jsonify({"error": "Session not found."}), 404
+
+    user_id = int(get_jwt_identity())
+    if session.student_id != user_id:
+        return jsonify({"error": "Forbidden."}), 403
+    if session.status != "in_progress":
