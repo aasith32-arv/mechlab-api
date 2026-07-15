@@ -34,3 +34,5 @@ class SessionStep(db.Model):
             "is_correct": self.is_correct,
             "score_awarded": self.score_awarded,
             "completed_at": self.completed_at.isoformat() if self.completed_at else None,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
