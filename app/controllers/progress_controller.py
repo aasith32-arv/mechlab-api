@@ -1,0 +1,18 @@
+from flask import jsonify, request
+from flask_jwt_extended import get_jwt_identity, get_jwt
+
+from app.models.progress_record_model import ProgressRecord
+from app.models.lab_module_model import LabModule
+from app.models.user_model import User
+from app.utils.csv_utils import rows_to_csv_response
+from app.utils.pdf_utils import document_pdf_response, table_pdf_response
+
+
+def get_my_progress():
+    student_id = int(get_jwt_identity())
+    records = ProgressRecord.query.filter_by(student_id=student_id).all()
+    enriched = []
+    for r in records:
+        data = r.to_dict()
+        module = LabModule.query.get(r.lab_module_id)
+        data["module_name"] = module.name if module else None
