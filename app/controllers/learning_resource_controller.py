@@ -52,3 +52,21 @@ def create_learning_resource():
 
 
 def get_learning_resources():
+    module_id = request.args.get("module_id")
+    resource_type = request.args.get("type")
+
+    query = LearningResource.query
+    if module_id:
+        query = query.filter_by(lab_module_id=int(module_id))
+    if resource_type:
+        query = query.filter_by(resource_type=resource_type)
+
+    resources = query.order_by(LearningResource.created_at.desc()).all()
+    return jsonify({"learning_resources": [r.to_dict() for r in resources]}), 200
+
+
+def get_learning_resource(resource_id):
+    resource = LearningResource.query.get(resource_id)
+    if not resource:
+        return jsonify({"error": "Learning resource not found."}), 404
+    return jsonify({"learning_resource": resource.to_dict()}), 200
