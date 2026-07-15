@@ -142,3 +142,21 @@ def delete_lab_module(module_id):
     if not owner_or_roles(module.instructor_id, "admin"):
         return jsonify({"error": "Forbidden."}), 403
 
+    try:
+        db.session.delete(module)
+        db.session.commit()
+        return jsonify({"message": "Lab module deleted."}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def export_lab_modules_csv():
+    headers = ["name", "slug", "description", "difficulty", "is_published", "created_at"]
+    rows = [
+        [m.name, m.slug, m.description or "", m.difficulty, m.is_published, m.created_at.isoformat() if m.created_at else ""]
+        for m in LabModule.query.order_by(LabModule.id).all()
+    ]
+    return rows_to_csv_response("lab_modules.csv", headers, rows)
+
+
