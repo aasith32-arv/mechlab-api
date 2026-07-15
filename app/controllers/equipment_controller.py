@@ -124,3 +124,21 @@ def export_equipment_csv():
     rows = [
         [e.name, e.slug, e.category, e.description or "", e.safety_notes or ""]
         for e in Equipment.query.order_by(Equipment.id).all()
+    ]
+    return rows_to_csv_response("equipment.csv", headers, rows)
+
+
+def export_equipment_pdf():
+    headers = ["Name", "Category", "Active", "Description"]
+    rows = [[e.name, e.category, e.is_active, (e.description or "")[:80]] for e in Equipment.query.all()]
+    return table_pdf_response("equipment.pdf", "Equipment Catalog", headers, rows)
+
+
+def import_equipment_csv():
+    rows, errors = parse_csv_file(request.files.get("file"), ["name", "slug", "category", "description", "safety_notes"])
+    if errors:
+        return jsonify({"errors": errors}), 400
+
+    created = skipped = 0
+    row_errors = []
+    for i, row in enumerate(rows, start=2):
