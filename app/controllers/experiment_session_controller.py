@@ -88,3 +88,21 @@ def get_my_sessions():
         query = query.join(Experiment).filter(Experiment.lab_module_id == int(module_id))
 
     sessions = query.order_by(ExperimentSession.started_at.desc()).all()
+    return jsonify({"sessions": [s.to_dict() for s in sessions]}), 200
+
+
+def get_all_sessions():
+    student_id = request.args.get("student_id")
+    experiment_id = request.args.get("experiment_id")
+
+    query = ExperimentSession.query
+    if student_id:
+        query = query.filter_by(student_id=int(student_id))
+    if experiment_id:
+        query = query.filter_by(experiment_id=int(experiment_id))
+
+    sessions = query.order_by(ExperimentSession.started_at.desc()).all()
+    return jsonify({"sessions": [s.to_dict(include_steps=True) for s in sessions]}), 200
+
+
+def get_session(session_id):
