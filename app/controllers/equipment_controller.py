@@ -88,3 +88,21 @@ def update_equipment(equipment_id):
 
     data = request.get_json(silent=True) or {}
     errors = _validate_equipment_payload(data, equipment_id)
+    if errors:
+        return jsonify({"errors": errors}), 400
+
+    try:
+        for field in ("name", "slug", "category", "description", "model_3d_url", "operation_steps", "safety_notes"):
+            if field in data:
+                val = data[field]
+                setattr(item, field, val.strip() if field in ("name", "slug") and val else val)
+        if "is_active" in data:
+            item.is_active = bool(data["is_active"])
+        db.session.commit()
+        return jsonify({"message": "Equipment updated.", "equipment": item.to_dict()}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def delete_equipment(equipment_id):
