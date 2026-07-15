@@ -70,3 +70,21 @@ def get_equipment_list():
     elif active == "false":
         query = query.filter_by(is_active=False)
 
+    items = query.order_by(Equipment.name).all()
+    return jsonify({"equipment": [e.to_dict() for e in items]}), 200
+
+
+def get_equipment(equipment_id):
+    item = Equipment.query.get(equipment_id)
+    if not item:
+        return jsonify({"error": "Equipment not found."}), 404
+    return jsonify({"equipment": item.to_dict()}), 200
+
+
+def update_equipment(equipment_id):
+    item = Equipment.query.get(equipment_id)
+    if not item:
+        return jsonify({"error": "Equipment not found."}), 404
+
+    data = request.get_json(silent=True) or {}
+    errors = _validate_equipment_payload(data, equipment_id)
