@@ -106,3 +106,21 @@ def update_profile():
         errors.append("full_name cannot be empty.")
     if "institution" in data and not data["institution"]:
         errors.append("institution cannot be empty.")
+    if "program" in data and data["program"] not in VALID_PROGRAMS:
+        errors.append("Invalid program.")
+    if errors:
+        return jsonify({"errors": errors}), 400
+
+    try:
+        if "full_name" in data:
+            user.full_name = data["full_name"].strip()
+        if "institution" in data:
+            user.institution = data["institution"].strip()
+        if "program" in data:
+            user.program = data["program"]
+        if "avatar_url" in data:
+            user.avatar_url = data["avatar_url"]
+        if "password" in data and data["password"]:
+            user.set_password(data["password"])
+        db.session.commit()
+        return jsonify({"message": "Profile updated.", "user": user.to_dict()}), 200
