@@ -16,3 +16,17 @@ class LearningResource(db.Model):
     url = db.Column(db.String(512), nullable=False)
     description = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
+
+    uploader = db.relationship("User", foreign_keys=[instructor_id])
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "lab_module_id": self.lab_module_id,
+            "instructor_id": self.instructor_id,
+            "title": self.title,
+            "resource_type": self.resource_type,
+            "url": self.url,
+            "description": self.description,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
