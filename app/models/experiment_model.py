@@ -16,3 +16,21 @@ class Experiment(db.Model):
         db.Enum("procedure", "troubleshooting", "assembly", "measurement", name="simulation_type"),
         nullable=False,
     )
+    is_published = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
+
+    equipment_links = db.relationship("ExperimentEquipment", backref="experiment", lazy="dynamic", cascade="all, delete-orphan")
+    sessions = db.relationship("ExperimentSession", backref="experiment", lazy="dynamic")
+    assignments = db.relationship("Assignment", backref="experiment", lazy="dynamic")
+
+    def to_dict(self, include_equipment=False):
+        data = {
+            "id": self.id,
+            "lab_module_id": self.lab_module_id,
+            "instructor_id": self.instructor_id,
+            "title": self.title,
+            "description": self.description,
+            "duration_mins": self.duration_mins,
+            "max_score": self.max_score,
+            "simulation_type": self.simulation_type,
+            "is_published": self.is_published,
