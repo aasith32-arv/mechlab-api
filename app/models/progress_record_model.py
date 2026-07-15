@@ -16,3 +16,17 @@ class ProgressRecord(db.Model):
     last_activity_at = db.Column(db.DateTime, default=utc_now, nullable=False)
     created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
     updated_at = db.Column(db.DateTime, default=utc_now, onupdate=utc_now, nullable=False)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "student_id": self.student_id,
+            "lab_module_id": self.lab_module_id,
+            "experiments_total": self.experiments_total,
+            "experiments_done": self.experiments_done,
+            "avg_score": self.avg_score,
+            "quizzes_passed": self.quizzes_passed,
+            "last_activity_at": self.last_activity_at.isoformat() if self.last_activity_at else None,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+        }
