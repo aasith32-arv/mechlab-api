@@ -106,3 +106,21 @@ def get_all_sessions():
 
 
 def get_session(session_id):
+    session = ExperimentSession.query.get(session_id)
+    if not session:
+        return jsonify({"error": "Session not found."}), 404
+
+    claims = get_jwt()
+    role = claims.get("role")
+    user_id = int(get_jwt_identity())
+    if role == "student" and session.student_id != user_id:
+        return jsonify({"error": "Forbidden."}), 403
+
+    return jsonify({"session": session.to_dict(include_steps=True)}), 200
+
+
+def submit_session_step(session_id):
+    session = ExperimentSession.query.get(session_id)
+    if not session:
+        return jsonify({"error": "Session not found."}), 404
+
