@@ -70,3 +70,21 @@ def start_session():
         )
         db.session.add(session)
         db.session.commit()
+        return jsonify({"message": "Session started.", "session": session.to_dict()}), 201
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def get_my_sessions():
+    student_id = int(get_jwt_identity())
+    status = request.args.get("status")
+    module_id = request.args.get("module_id")
+
+    query = ExperimentSession.query.filter_by(student_id=student_id)
+    if status:
+        query = query.filter_by(status=status)
+    if module_id:
+        query = query.join(Experiment).filter(Experiment.lab_module_id == int(module_id))
+
+    sessions = query.order_by(ExperimentSession.started_at.desc()).all()
