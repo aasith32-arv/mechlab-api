@@ -142,3 +142,21 @@ def submit_session_step(session_id):
     if data.get("experiment_equipment_id"):
         equipment_link = ExperimentEquipment.query.get(data["experiment_equipment_id"])
 
+    prior = [
+        f"Step {s.step_number}: {s.action_description} — {'correct' if s.is_correct else 'incorrect'}"
+        for s in session.steps.order_by(SessionStep.step_number)
+    ]
+    experiment = session.experiment
+    analysis = ai_service.analyze_step(
+        experiment,
+        equipment_link,
+        data["action_description"],
+        data.get("student_input"),
+        prior,
+    )
+
+    ai_failed = analysis is None
+    if ai_failed:
+        analysis = {
+            "ai_feedback": "AI unavailable.",
+            "is_correct": None,
