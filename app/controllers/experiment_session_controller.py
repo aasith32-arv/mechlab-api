@@ -52,3 +52,21 @@ def start_session():
     student_id = int(get_jwt_identity())
     experiment = Experiment.query.get(data["experiment_id"])
     if not experiment or not experiment.is_published:
+        return jsonify({"error": "Experiment not found."}), 404
+
+    assignment_id = data.get("assignment_id")
+    if assignment_id:
+        assignment = Assignment.query.filter_by(id=assignment_id, student_id=student_id).first()
+        if not assignment:
+            return jsonify({"error": "Assignment not found."}), 404
+        assignment.status = "in_progress"
+
+    try:
+        session = ExperimentSession(
+            student_id=student_id,
+            experiment_id=experiment.id,
+            assignment_id=assignment_id,
+            status="in_progress",
+        )
+        db.session.add(session)
+        db.session.commit()
