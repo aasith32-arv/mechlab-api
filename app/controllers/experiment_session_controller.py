@@ -34,3 +34,21 @@ def _update_progress(student_id, experiment):
     ]
     avg = sum(scores) / len(scores) if scores else 0.0
 
+    record = ProgressRecord.query.filter_by(student_id=student_id, lab_module_id=module_id).first()
+    if not record:
+        record = ProgressRecord(student_id=student_id, lab_module_id=module_id)
+        db.session.add(record)
+    record.experiments_total = total
+    record.experiments_done = completed
+    record.avg_score = avg
+    record.last_activity_at = utc_now()
+
+
+def start_session():
+    data = request.get_json(silent=True) or {}
+    if not data.get("experiment_id"):
+        return jsonify({"errors": ["experiment_id is required."]}), 400
+
+    student_id = int(get_jwt_identity())
+    experiment = Experiment.query.get(data["experiment_id"])
+    if not experiment or not experiment.is_published:
