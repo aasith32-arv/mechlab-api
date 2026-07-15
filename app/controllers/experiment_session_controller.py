@@ -286,3 +286,6 @@ def export_sessions_csv():
             s.started_at.isoformat() if s.started_at else "",
             s.completed_at.isoformat() if s.completed_at else "",
         ])
+    if fmt == "pdf":
+        return table_pdf_response("sessions.pdf", "Class Session Log", headers, rows)
+    return rows_to_csv_response("sessions.csv", headers, rows)
