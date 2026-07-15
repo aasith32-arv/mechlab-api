@@ -52,3 +52,21 @@ def create_lab_module():
         db.session.rollback()
         raise
 
+
+def get_lab_modules():
+    q = request.args.get("q", "").strip()
+    difficulty = request.args.get("difficulty")
+    published = request.args.get("published")
+
+    claims = get_jwt()
+    role = claims.get("role")
+    query = LabModule.query
+    if role == "student":
+        query = query.filter_by(is_published=True)
+    if q:
+        query = query.filter(LabModule.name.ilike(f"%{q}%"))
+    if difficulty:
+        query = query.filter_by(difficulty=difficulty)
+    if published == "true":
+        query = query.filter_by(is_published=True)
+    elif published == "false":
