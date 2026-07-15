@@ -34,3 +34,21 @@ def chat():
 
     reply = ai_service.chat_assistant(data["message"], context)
 
+    try:
+        db.session.add(AIConversation(user_id=user_id, experiment_session_id=session_id, role="user", message=data["message"]))
+        db.session.add(AIConversation(user_id=user_id, experiment_session_id=session_id, role="assistant", message=reply))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+
+    return jsonify({"message": "Chat response.", "reply": reply}), 200
+
+
+def equipment_guide():
+    data = request.get_json(silent=True) or {}
+    if not data.get("equipment_name"):
+        return jsonify({"errors": ["equipment_name is required."]}), 400
+
+    guide = ai_service.generate_equipment_guide(
+        data["equipment_name"],
+        data.get("category", "manufacturing"),
