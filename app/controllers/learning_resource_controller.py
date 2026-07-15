@@ -70,3 +70,21 @@ def get_learning_resource(resource_id):
     if not resource:
         return jsonify({"error": "Learning resource not found."}), 404
     return jsonify({"learning_resource": resource.to_dict()}), 200
+
+
+def update_learning_resource(resource_id):
+    resource = LearningResource.query.get(resource_id)
+    if not resource:
+        return jsonify({"error": "Learning resource not found."}), 404
+    if not owner_or_roles(resource.instructor_id, "admin"):
+        return jsonify({"error": "Forbidden."}), 403
+
+    data = request.get_json(silent=True) or {}
+    errors = _validate_resource_payload(data, resource_id)
+    if errors:
+        return jsonify({"errors": errors}), 400
+
+    try:
+        for field in ("lab_module_id", "title", "resource_type", "url", "description"):
+            if field in data and data[field] is not None:
+                setattr(resource, field, data[field])
