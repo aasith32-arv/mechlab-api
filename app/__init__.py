@@ -15,7 +15,7 @@ def create_app(config_class=Config):
     jwt.init_app(app)
     register_blueprints(app)
 
-    import app.models  # noqa: F401 — register models before create_all
+    from app import models  # noqa: F401 — register models before create_all
 
     @jwt.user_lookup_loader
     def user_lookup_callback(_jwt_header, jwt_data):
