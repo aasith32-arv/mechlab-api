@@ -250,3 +250,4 @@ def export_experiments_csv():
             exp.is_published,
             exp.created_at.isoformat() if exp.created_at else "",
         ])
+    return rows_to_csv_response("experiments.csv", headers, rows)
