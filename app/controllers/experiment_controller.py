@@ -106,3 +106,21 @@ def update_experiment(experiment_id):
     if errors:
         return jsonify({"errors": errors}), 400
 
+    try:
+        for field in ("lab_module_id", "title", "description", "duration_mins", "max_score", "simulation_type"):
+            if field in data and data[field] is not None:
+                setattr(experiment, field, int(data[field]) if field in ("duration_mins", "max_score", "lab_module_id") else data[field])
+        if "is_published" in data:
+            experiment.is_published = bool(data["is_published"])
+        db.session.commit()
+        return jsonify({"message": "Experiment updated.", "experiment": experiment.to_dict()}), 200
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def publish_experiment(experiment_id):
+    experiment = Experiment.query.get(experiment_id)
+    if not experiment:
+        return jsonify({"error": "Experiment not found."}), 404
+    if not owner_or_roles(experiment.instructor_id, "admin"):
