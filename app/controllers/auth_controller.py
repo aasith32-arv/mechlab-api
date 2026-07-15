@@ -34,3 +34,21 @@ def _validate_register_payload(data):
 def register():
     data = request.get_json(silent=True) or {}
     errors = _validate_register_payload(data)
+    if errors:
+        return jsonify({"errors": errors}), 400
+
+    email = data["email"].strip().lower()
+    if User.query.filter_by(email=email).first():
+        return jsonify({"error": "Email already registered."}), 400
+
+    try:
+        user = User(
+            email=email,
+            full_name=data["full_name"].strip(),
+            institution=data["institution"].strip(),
+            program=data["program"],
+            role="student",
+        )
+        user.set_password(data["password"])
+        db.session.add(user)
+        db.session.commit()
