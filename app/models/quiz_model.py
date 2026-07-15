@@ -16,3 +16,21 @@ class Quiz(db.Model):
     created_at = db.Column(db.DateTime, default=utc_now, nullable=False)
 
     questions = db.relationship("QuizQuestion", backref="quiz", lazy="dynamic", cascade="all, delete-orphan")
+    attempts = db.relationship("QuizAttempt", backref="quiz", lazy="dynamic")
+
+    def to_dict(self, include_questions=False, hide_answers=False):
+        data = {
+            "id": self.id,
+            "lab_module_id": self.lab_module_id,
+            "instructor_id": self.instructor_id,
+            "title": self.title,
+            "description": self.description,
+            "time_limit_mins": self.time_limit_mins,
+            "pass_score": self.pass_score,
+            "is_published": self.is_published,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
+        if include_questions:
+            data["questions"] = [q.to_dict(hide_answer=hide_answers) for q in self.questions.order_by(QuizQuestion.order_index)]
+        return data
+
