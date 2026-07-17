@@ -28,6 +28,12 @@ def list_assignments():
     return ctrl.get_assignments()
 
 
+@assignments_bp.get("/<int:assignment_id>")
+@jwt_required()
+def get_assignment(assignment_id):
+    return ctrl.get_assignment(assignment_id)
+
+
 @assignments_bp.patch("/<int:assignment_id>")
 @jwt_required()
 @roles_required("instructor")

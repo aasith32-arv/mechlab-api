@@ -58,6 +58,21 @@ python run.py
 
 API listens on `http://127.0.0.1:5000`. Health check: `GET /api/health`.
 
+## Postman
+
+Import these files from `api/postman/` (use **Import** → **Upload Files**):
+
+1. `AI-Mechanic-API.postman_collection.json`
+2. `AI-Mechanic-Local.postman_environment.json`
+
+Then:
+
+1. Select the **AI Mechanic - Local** environment (top-right)
+2. Run **Auth → Login (Student)** or **Login (Admin)** — the JWT is saved to `access_token` automatically
+3. Call any protected endpoint
+
+If import fails, make sure you import **both** files separately (collection + environment), not as a folder.
+
 ## Demo accounts
 
 | Email | Password | Role |
@@ -96,5 +111,6 @@ api/
 │   └── utils/           # CSV/PDF helpers
 ├── run.py               # App entry point
 ├── seed.py              # Demo data seeder
+├── postman/             # Postman collection + environment
 └── requirements.txt
 ```

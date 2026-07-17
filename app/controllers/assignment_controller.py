@@ -78,6 +78,22 @@ def get_assignments():
     return jsonify({"assignments": [a.to_dict() for a in assignments]}), 200
 
 
+def get_assignment(assignment_id):
+    assignment = Assignment.query.get(assignment_id)
+    if not assignment:
+        return jsonify({"error": "Assignment not found."}), 404
+
+    claims = get_jwt()
+    role = claims.get("role")
+    user_id = int(get_jwt_identity())
+    if role == "student" and assignment.student_id != user_id:
+        return jsonify({"error": "Forbidden."}), 403
+    if role == "instructor" and assignment.instructor_id != user_id:
+        return jsonify({"error": "Forbidden."}), 403
+
+    return jsonify({"assignment": assignment.to_dict()}), 200
+
+
 def update_assignment(assignment_id):
     assignment = Assignment.query.get(assignment_id)
     if not assignment:
